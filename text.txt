@@ -1,0 +1,4 @@
+admin command
+
+/broadcast message
+/message id message
