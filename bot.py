@@ -16,6 +16,7 @@ from telegram import (
     Update,
     InlineKeyboardButton,
     InlineKeyboardMarkup
+
 )
 from telegram.error import TelegramError
 
@@ -26,6 +27,8 @@ from telegram.ext import (
     MessageHandler,
     ContextTypes,
     filters
+
+
 )
 
 from config import ADMIN_IDS, BOT_TOKEN
@@ -69,13 +72,13 @@ async def post_init(application):
     start_scheduler(application.bot)
     await restore_pending_reminders()
 
-    print("✅ Scheduler is running!")
+    print(" Scheduler is running!")
 
 
 async def post_shutdown(application):
     stop_scheduler()
 
-    print("🛑 Reminder scheduler stopped!")
+    print(" Reminder scheduler stopped!")
 
 
 # ==========================================
@@ -86,15 +89,15 @@ def get_main_menu():
 
     keyboard = [
         [
-            InlineKeyboardButton("⏰ Reminders", callback_data="reminders"),
-            InlineKeyboardButton("📝 Tasks", callback_data="tasks")
+            InlineKeyboardButton(" Reminders", callback_data="reminders"),
+            InlineKeyboardButton(" Tasks", callback_data="tasks")
         ],
         [
-            InlineKeyboardButton("📅 Events", callback_data="events"),
-            InlineKeyboardButton("🔥 Habits", callback_data="habits")
+            InlineKeyboardButton(" Events", callback_data="events"),
+            InlineKeyboardButton(" Habits", callback_data="habits")
         ],
         [
-            InlineKeyboardButton("📒 My Notes", callback_data="notes")
+            InlineKeyboardButton(" My Notes", callback_data="notes")
         ]
     ]
 
@@ -116,19 +119,19 @@ def get_reminder_menu():
         ],
         [
             InlineKeyboardButton(
-                "➕ Add Reminder",
+                " Add Reminder",
                 callback_data="reminder_add"
             )
         ],
         [
             InlineKeyboardButton(
-                "📋 View Reminders",
+                " View Reminders",
                 callback_data="reminder_list"
             )
         ],
         [
             InlineKeyboardButton(
-                "🏠 Main Menu",
+                " Main Menu",
                 callback_data="main_menu"
             )
         ]
@@ -141,11 +144,11 @@ def get_tasks_menu(tasks):
     keyboard = [
         [
             InlineKeyboardButton(
-                "➕ Add Task",
+                " Add Task",
                 callback_data="task_add"
             ),
             InlineKeyboardButton(
-                "🔄 Refresh",
+                " Refresh",
                 callback_data="tasks_list"
             )
         ]
@@ -155,13 +158,13 @@ def get_tasks_menu(tasks):
         if task["status"] != "completed":
             keyboard.append([
                 InlineKeyboardButton(
-                    f"✅ Complete #{task['id']}",
+                    f" Complete #{task['id']}",
                     callback_data=f"task_complete_{task['id']}"
                 )
             ])
 
     keyboard.append([
-        InlineKeyboardButton("🏠 Main Menu", callback_data="main_menu")
+        InlineKeyboardButton(" Main Menu", callback_data="main_menu")
     ])
     return InlineKeyboardMarkup(keyboard)
 
@@ -202,7 +205,7 @@ async def menu_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if query.data == "reminders":
 
         await query.message.reply_text(
-            "⏰ REMINDER MANAGEMENT\n\n"
+            " REMINDER MANAGEMENT\n\n"
             "What would you like to do?",
             reply_markup=get_reminder_menu()
         )
@@ -221,13 +224,13 @@ async def menu_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
         if not active_reminders:
             message = (
-                "📋 YOUR REMINDERS\n\n"
+                " YOUR REMINDERS\n\n"
                 "You don't have any active reminders yet.\n\n"
                 "Press Add Reminder to create one."
             )
 
         else:
-            message = "📋 YOUR REMINDERS\n\n"
+            message = " YOUR REMINDERS\n\n"
 
             for reminder in active_reminders[:10]:
 
@@ -236,10 +239,10 @@ async def menu_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 ).astimezone(TIMEZONE)
 
                 message += (
-                    f"🔔 #{reminder['id']}\n"
-                    f"📝 {reminder['title']}\n"
-                    f"🕒 {reminder_time.strftime('%d %b %Y, %I:%M %p')}\n"
-                    f"🔁 {reminder['repeat_type'].capitalize()}\n\n"
+                    f" #{reminder['id']}\n"
+                    f" {reminder['title']}\n"
+                    f" {reminder_time.strftime('%d %b %Y, %I:%M %p')}\n"
+                    f" {reminder['repeat_type'].capitalize()}\n\n"
                 )
 
             if len(active_reminders) > 10:
@@ -266,7 +269,7 @@ async def menu_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         else:
             task_list = "No pending tasks yet."
         await query.message.reply_text(
-            "📝 YOUR TASKS\n\n"
+            " YOUR TASKS\n\n"
             f"{task_list}\n\n"
             "Tap a task button to mark it complete.",
             reply_markup=get_tasks_menu(pending_tasks)
@@ -276,7 +279,7 @@ async def menu_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         try:
             task_id = int(query.data.removeprefix("task_complete_"))
         except ValueError:
-            await query.message.reply_text("❌ Invalid task selection.")
+            await query.message.reply_text(" Invalid task selection.")
             return
 
         try:
@@ -287,7 +290,7 @@ async def menu_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 task_id,
                 query.from_user.id
             )
-            await query.message.reply_text("❌ I couldn't update that task. Please try again.")
+            await query.message.reply_text(" I couldn't update that task. Please try again.")
             return
         if completed:
             tasks = get_user_tasks(query.from_user.id)
@@ -300,7 +303,7 @@ async def menu_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 for task in pending_tasks[:10]
             ) or "No pending tasks yet."
             await query.message.reply_text(
-                f"🎉 Nice work! Task completed.\n\n📝 PENDING TASKS\n\n{message}",
+                f" Nice work! Task completed.\n\n PENDING TASKS\n\n{message}",
                 reply_markup=get_tasks_menu(pending_tasks)
             )
         else:
@@ -309,7 +312,7 @@ async def menu_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     elif query.data == "events":
 
         await query.message.reply_text(
-            "📅 EVENTS\n\nEvent management is coming next!"
+            " EVENTS\n\nEvent management is coming next!"
         )
 
     elif query.data == "habits":
@@ -359,7 +362,7 @@ async def add_reminder_start(
     context.user_data.pop("reminder_title", None)
 
     await query.message.reply_text(
-        "➕ CREATE NEW REMINDER\n\n"
+        " CREATE NEW REMINDER\n\n"
         "Please enter your reminder title.\n\n"
         "Example: Study Python"
     )
@@ -387,7 +390,7 @@ async def receive_reminder_title(
     context.user_data["reminder_title"] = title
 
     await update.message.reply_text(
-        "📅 Now enter the reminder date and time.\n\n"
+        " Now enter the reminder date and time.\n\n"
         "Format:\n"
         "YYYY-MM-DD HH:MM\n\n"
         "Example:\n"
@@ -418,7 +421,7 @@ async def receive_reminder_datetime(
     except ValueError:
 
         await update.message.reply_text(
-            "❌ Invalid date or time format.\n\n"
+            " Invalid date or time format.\n\n"
             "Please use:\n"
             "YYYY-MM-DD HH:MM\n\n"
             "Example: 2026-11-06 09:30"
@@ -429,7 +432,7 @@ async def receive_reminder_datetime(
     if reminder_time <= datetime.now(TIMEZONE):
 
         await update.message.reply_text(
-            "❌ Your reminder time must be in the future.\n\n"
+            " Your reminder time must be in the future.\n\n"
             "Please enter another date and time."
         )
 
@@ -449,7 +452,7 @@ async def receive_reminder_datetime(
         logging.exception("Failed to create reminder")
 
         await update.message.reply_text(
-            "❌ Sorry, I couldn't save your reminder. "
+            "Sorry, I couldn't save your reminder. "
             "Please try again later."
         )
 
@@ -467,7 +470,7 @@ async def receive_reminder_datetime(
 
         context.user_data.pop("reminder_title", None)
         await update.message.reply_text(
-            f"⚠️ Reminder #{reminder_id} was saved, but I couldn't schedule "
+            f" Reminder #{reminder_id} was saved, but I couldn't schedule "
             "its notifications right now. It will be retried when the bot "
             "starts again."
         )
@@ -476,12 +479,12 @@ async def receive_reminder_datetime(
     context.user_data.pop("reminder_title", None)
 
     await update.message.reply_text(
-        "✅ REMINDER CREATED SUCCESSFULLY!\n\n"
-        f"🆔 Reminder ID: {reminder_id}\n"
-        f"📝 Title: {title}\n"
-        f"📅 Date: {reminder_time.strftime('%d %B %Y')}\n"
-        f"🕒 Time: {reminder_time.strftime('%I:%M %p')}\n"
-        "🌏 Timezone: Phnom Penh\n\n"
+        " REMINDER CREATED SUCCESSFULLY!\n\n"
+        f" Reminder ID: {reminder_id}\n"
+        f" Title: {title}\n"
+        f" Date: {reminder_time.strftime('%d %B %Y')}\n"
+        f" Time: {reminder_time.strftime('%I:%M %p')}\n"
+        " Timezone: Phnom Penh\n\n"
         "Your reminder has been saved!",
         reply_markup=get_reminder_menu()
     )
@@ -503,7 +506,7 @@ async def natural_language_reminder(
         title, reminder_time = parse_reminder_text(update.message.text)
     except ValueError as error:
         await update.message.reply_text(
-            f"❌ {error}\n\n"
+            f" {error}\n\n"
             "Example: Remind me to study Java tomorrow at 8 PM."
         )
         if context.user_data.get("waiting_for_natural_reminder"):
@@ -521,7 +524,7 @@ async def natural_language_reminder(
     except Exception:
         logging.exception("Failed to create natural-language reminder")
         await update.message.reply_text(
-            "❌ I couldn't save or schedule that reminder. Please try again."
+            " I couldn't save or schedule that reminder. Please try again."
         )
         if context.user_data.get("waiting_for_natural_reminder"):
             return WAITING_NATURAL_REMINDER
@@ -529,9 +532,9 @@ async def natural_language_reminder(
 
     context.user_data.pop("waiting_for_natural_reminder", None)
     await update.message.reply_text(
-        "✅ Got it! I'll remind you:\n\n"
-        f"📌 {title}\n"
-        f"🕒 {reminder_time.strftime('%A, %d %B at %I:%M %p')} "
+        " Got it! I'll remind you:\n\n"
+        f" {title}\n"
+        f" {reminder_time.strftime('%A, %d %B at %I:%M %p')} "
         "(Phnom Penh time)",
         reply_markup=get_reminder_menu()
     )
@@ -546,7 +549,7 @@ async def start_natural_reminder(
     await query.answer()
     context.user_data["waiting_for_natural_reminder"] = True
     await query.message.reply_text(
-        "✨ SMART REMINDER\n\n"
+        " SMART REMINDER\n\n"
         "Tell me what you need to do and when.\n\n"
         "Example:\n"
         "Remind me to study Java tomorrow at 8 PM"
@@ -567,7 +570,7 @@ async def cancel_reminder(
     context.user_data.pop("waiting_for_natural_reminder", None)
 
     await update.message.reply_text(
-        "❌ Reminder creation cancelled.",
+        " Reminder creation cancelled.",
         reply_markup=get_reminder_menu()
     )
 
@@ -584,7 +587,7 @@ async def help_command(
 ):
 
     help_message = """
-🤖 MONKEYBOY5 ASSISTANT
+ MONKEYBOY5 ASSISTANT
 
 Available commands:
 
@@ -605,11 +608,11 @@ Daily summaries arrive at 9:00 PM; weekly summaries arrive Sunday at 6:00 PM
 
 Main Menu:
 
-⏰ Reminders - Manage reminders
-📝 Tasks - Manage tasks
-📅 Events - Manage events
-🔥 Habits - Track habits
-📒 Notes - Save personal notes
+ Reminders - Manage reminders
+ Tasks - Manage tasks
+ Events - Manage events
+ Habits - Track habits
+ Notes - Save personal notes
 """
 
     if update.effective_user.id in ADMIN_IDS:
@@ -659,7 +662,7 @@ async def add_task_start(
 ):
     query = update.callback_query
     await query.answer()
-    await query.message.reply_text("➕ What task would you like to add?")
+    await query.message.reply_text(" What task would you like to add?")
     return WAITING_TASK_NAME
 
 
@@ -677,7 +680,7 @@ async def receive_task_name(
         tasks = get_user_tasks(update.effective_user.id)
     except Exception:
         logging.exception("Failed to create task for user %s", update.effective_user.id)
-        await update.message.reply_text("❌ I couldn't save that task. Please try again.")
+        await update.message.reply_text(" I couldn't save that task. Please try again.")
         return ConversationHandler.END
 
     pending_tasks = [
@@ -685,7 +688,7 @@ async def receive_task_name(
         if task["status"] != "completed"
     ]
     await update.message.reply_text(
-        f"✅ Task added: #{task_id} {task_name}",
+        f" Task added: #{task_id} {task_name}",
         reply_markup=get_tasks_menu(pending_tasks)
     )
     return ConversationHandler.END
@@ -697,11 +700,11 @@ async def list_tasks_command(
 ):
     tasks = get_user_tasks(update.effective_user.id)
     if not tasks:
-        await update.message.reply_text("📝 You don't have any tasks yet. Add one with /task <name>.")
+        await update.message.reply_text(" You don't have any tasks yet. Add one with /task <name>.")
         return
 
     task_lines = [
-        f"{'✅' if task['status'] == 'completed' else '📝'} "
+        f"{'' if task['status'] == 'completed' else ''} "
         f"#{task['id']} {task['task_name']}"
         for task in tasks[:30]
     ]
@@ -723,11 +726,11 @@ async def complete_task_command(
         )
     except Exception:
         logging.exception("Failed to complete task for user %s", update.effective_user.id)
-        await update.message.reply_text("❌ I couldn't update that task. Please try again.")
+        await update.message.reply_text(" I couldn't update that task. Please try again.")
         return
 
     if completed:
-        await update.message.reply_text("🎉 Nice work! Task completed.")
+        await update.message.reply_text(" Nice work! Task completed.")
     else:
         await update.message.reply_text("I couldn't find that pending task in your list.")
 
@@ -744,12 +747,12 @@ async def broadcast_command(
 
     if not ADMIN_IDS:
         await update.message.reply_text(
-            "❌ Admin broadcasts are not configured. Set ADMIN_IDS in the bot's .env file."
+            " Admin broadcasts are not configured. Set ADMIN_IDS in the bot's .env file."
         )
         return
 
     if user_id not in ADMIN_IDS:
-        await update.message.reply_text("❌ You are not authorized to use this command.")
+        await update.message.reply_text(" You are not authorized to use this command.")
         return
 
     message = update.message.text.partition(" ")[2].strip()
@@ -763,7 +766,7 @@ async def broadcast_command(
 
     if len(message) > MAX_TELEGRAM_MESSAGE_LENGTH:
         await update.message.reply_text(
-            f"❌ The message is too long. Maximum length is "
+            f" The message is too long. Maximum length is "
             f"{MAX_TELEGRAM_MESSAGE_LENGTH} characters."
         )
         return
@@ -773,14 +776,14 @@ async def broadcast_command(
     except (RuntimeError, sqlite3.Error):
         logging.exception("Admin broadcast failed before delivery")
         await update.message.reply_text(
-            "❌ The broadcast could not be started. Check the bot logs and try again."
+            " The broadcast could not be started. Check the bot logs and try again."
         )
         return
 
     await update.message.reply_text(
-        f"📣 Broadcast finished.\n\n"
-        f"✅ Sent: {sent}/{total}\n"
-        f"❌ Failed: {failed}"
+        f" Broadcast finished.\n\n"
+        f" Sent: {sent}/{total}\n"
+        f" Failed: {failed}"
     )
 
 
@@ -794,12 +797,12 @@ async def message_user_command(
 ):
     if not ADMIN_IDS:
         await update.message.reply_text(
-            "❌ Admin messaging is not configured. Set ADMIN_IDS in the bot's .env file."
+            " Admin messaging is not configured. Set ADMIN_IDS in the bot's .env file."
         )
         return
 
     if update.effective_user.id not in ADMIN_IDS:
-        await update.message.reply_text("❌ You are not authorized to use this command.")
+        await update.message.reply_text(" You are not authorized to use this command.")
         return
 
     if len(context.args) < 2:
@@ -812,7 +815,7 @@ async def message_user_command(
     target_text = context.args[0]
     if not target_text.isdecimal() or int(target_text) <= 0:
         await update.message.reply_text(
-            "❌ Please provide a valid positive Telegram user ID."
+            " Please provide a valid positive Telegram user ID."
         )
         return
 
@@ -821,7 +824,7 @@ async def message_user_command(
 
     if len(message) > MAX_TELEGRAM_MESSAGE_LENGTH:
         await update.message.reply_text(
-            f"❌ The message is too long. Maximum length is "
+            f" The message is too long. Maximum length is "
             f"{MAX_TELEGRAM_MESSAGE_LENGTH} characters."
         )
         return
@@ -838,13 +841,13 @@ async def message_user_command(
             target_id
         )
         await update.message.reply_text(
-            "❌ Telegram couldn't deliver the message. The user may need to "
+            " Telegram couldn't deliver the message. The user may need to "
             "start the bot first, or the ID may be incorrect."
         )
         return
 
     await update.message.reply_text(
-        f"✅ Message sent to Telegram user {target_id}."
+        f" Message sent to Telegram user {target_id}."
     )
 
 
@@ -860,12 +863,12 @@ async def dbstatus(
     reminders, events = get_database_info()
 
     message = f"""
-🗄️ DATABASE STATUS
+ DATABASE STATUS
 
-✅ SQLite connected!
+ SQLite connected!
 
-📌 Total reminders: {reminders}
-📅 Total events: {events}
+ Total reminders: {reminders}
+ Total events: {events}
 
 Your database is working properly!
 """
