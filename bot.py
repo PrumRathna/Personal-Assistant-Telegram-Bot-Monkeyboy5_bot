@@ -650,10 +650,10 @@ async def add_task_command(
         task_id = create_task(update.effective_user.id, task_name)
     except Exception:
         logging.exception("Failed to create task for user %s", update.effective_user.id)
-        await update.message.reply_text("❌ I couldn't save that task. Please try again.")
+        await update.message.reply_text("I couldn't save that task. Please try again.")
         return
 
-    await update.message.reply_text(f"✅ Task added: #{task_id} {task_name}")
+    await update.message.reply_text(f"Task added: #{task_id} {task_name}")
 
 
 async def add_task_start(

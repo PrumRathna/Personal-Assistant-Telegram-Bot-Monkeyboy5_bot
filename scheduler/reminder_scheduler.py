@@ -277,7 +277,7 @@ def _build_summary_messages(period, now):
                             f"{item[1]:%a %I:%M %p}"
                         ),
                     ),
-                    f"✅ Tasks completed: {len(completed_tasks)}\n" + _format_list(
+                    f"Tasks completed: {len(completed_tasks)}\n" + _format_list(
                         completed_tasks,
                         "None completed.",
                         lambda task: f"• {_short_summary_text(task['task_name'])}",
