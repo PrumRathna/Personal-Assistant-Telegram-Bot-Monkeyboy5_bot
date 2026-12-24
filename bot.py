@@ -592,6 +592,7 @@ async def help_command(
 Available commands:
 
 /start - Start the bot
+/menu - Open the main menu
 /help - Show available commands
 /myid - Show your Telegram user ID
 /task <name> - Add a task
@@ -634,6 +635,17 @@ async def my_id(
 ):
     await update.message.reply_text(
         f"Your Telegram user ID is: {update.effective_user.id}"
+    )
+
+
+async def menu_command(
+    update: Update,
+    context: ContextTypes.DEFAULT_TYPE
+):
+    await update.message.reply_text(
+        "MAIN MENU\n\n"
+        "What would you like to manage today?",
+        reply_markup=get_main_menu()
     )
 
 
@@ -704,11 +716,19 @@ async def list_tasks_command(
         return
 
     task_lines = [
-        f"{'' if task['status'] == 'completed' else ''} "
+        f"{'✅' if task['status'] == 'completed' else '⏳'} "
         f"#{task['id']} {task['task_name']}"
         for task in tasks[:30]
     ]
-    await update.message.reply_text("\n".join(task_lines))
+    pending_count = sum(task["status"] != "completed" for task in tasks)
+    message = "YOUR TASKS\n\n" + "\n".join(task_lines)
+    if len(tasks) > 30:
+        message += f"\n\nShowing 30 of {len(tasks)} tasks."
+    if pending_count:
+        message += "\n\nComplete a task with /done <task_id>."
+    else:
+        message += "\n\nAll tasks are complete."
+    await update.message.reply_text(message)
 
 
 async def complete_task_command(
@@ -967,6 +987,7 @@ def main():
 
     # Register commands
     app.add_handler(CommandHandler("start", start))
+    app.add_handler(CommandHandler("menu", menu_command))
     app.add_handler(CommandHandler("help", help_command))
     app.add_handler(CommandHandler("myid", my_id))
     app.add_handler(CommandHandler("task", add_task_command))
